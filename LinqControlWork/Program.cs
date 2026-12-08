@@ -5,45 +5,216 @@ using LinqControlWork.Clinic;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-// Варіант 1. Бібліотека
-using var library = new LibraryContext();
+//// Варіант 1. Бібліотека
+//using var library = new LibraryContext();
 
-Console.WriteLine("БІБЛІОТЕКА");
-Console.WriteLine($"Підключення: {library.Database.CanConnect()}");
-Console.WriteLine($"Авторів: {library.Authors.Count()}");
-Console.WriteLine($"Книг: {library.Books.Count()}");
-Console.WriteLine($"Видач книг: {library.Loans.Count()}");
+//Console.WriteLine("БІБЛІОТЕКА");
+//Console.WriteLine($"Підключення: {library.Database.CanConnect()}");
+//Console.WriteLine($"Авторів: {library.Authors.Count()}");
+//Console.WriteLine($"Книг: {library.Books.Count()}");
+//Console.WriteLine($"Видач книг: {library.Loans.Count()}");
 
-Console.WriteLine();
+//Console.WriteLine();
 
-// Варіант 2. Інтернет-магазин
-using var shop = new ShopContext();
+//// Варіант 2. Інтернет-магазин
+//using var shop = new ShopContext();
 
-Console.WriteLine("ІНТЕРНЕТ-МАГАЗИН");
-Console.WriteLine($"Підключення: {shop.Database.CanConnect()}");
-Console.WriteLine($"Покупців: {shop.Customers.Count()}");
-Console.WriteLine($"Товарів: {shop.Products.Count()}");
-Console.WriteLine($"Замовлень: {shop.Orders.Count()}");
-Console.WriteLine($"Позицій замовлень: {shop.OrderItems.Count()}");
+//Console.WriteLine("ІНТЕРНЕТ-МАГАЗИН");
+//Console.WriteLine($"Підключення: {shop.Database.CanConnect()}");
+//Console.WriteLine($"Покупців: {shop.Customers.Count()}");
+//Console.WriteLine($"Товарів: {shop.Products.Count()}");
+//Console.WriteLine($"Замовлень: {shop.Orders.Count()}");
+//Console.WriteLine($"Позицій замовлень: {shop.OrderItems.Count()}");
 
-Console.WriteLine();
+//Console.WriteLine();
 
-// Варіант 3. Університет
-using var university = new UniversityContext();
+//// Варіант 3. Університет
+//using var university = new UniversityContext();
 
-Console.WriteLine("УНІВЕРСИТЕТ");
-Console.WriteLine($"Підключення: {university.Database.CanConnect()}");
-Console.WriteLine($"Студентів: {university.Students.Count()}");
-Console.WriteLine($"Курсів: {university.Courses.Count()}");
-Console.WriteLine($"Записів на курси: {university.Enrollments.Count()}");
+//Console.WriteLine("УНІВЕРСИТЕТ");
+//Console.WriteLine($"Підключення: {university.Database.CanConnect()}");
+//Console.WriteLine($"Студентів: {university.Students.Count()}");
+//Console.WriteLine($"Курсів: {university.Courses.Count()}");
+//Console.WriteLine($"Записів на курси: {university.Enrollments.Count()}");
 
-Console.WriteLine();
+//Console.WriteLine();
 
-// Варіант 4. Поліклініка
-using var clinic = new ClinicContext();
+//// Варіант 4. Поліклініка
+//using var clinic = new ClinicContext();
 
-Console.WriteLine("ПОЛІКЛІНІКА");
-Console.WriteLine($"Підключення: {clinic.Database.CanConnect()}");
-Console.WriteLine($"Лікарів: {clinic.Doctors.Count()}");
-Console.WriteLine($"Пацієнтів: {clinic.Patients.Count()}");
-Console.WriteLine($"Прийомів: {clinic.Appointments.Count()}");
+//Console.WriteLine("ПОЛІКЛІНІКА");
+//Console.WriteLine($"Підключення: {clinic.Database.CanConnect()}");
+//Console.WriteLine($"Лікарів: {clinic.Doctors.Count()}");
+//Console.WriteLine($"Пацієнтів: {clinic.Patients.Count()}");
+//Console.WriteLine($"Прийомів: {clinic.Appointments.Count()}");
+
+using var db = new LibraryContext();
+
+Task1(db);
+Task2(db);
+Task3(db, "Поезія", 250);
+Task5(db, 250, 3);
+Task9(db, "Поезія");
+
+static void Task1(LibraryContext db)
+{
+    var result = db.Books
+        .Where(b => b.Price > 300)
+        .ToList();
+
+    foreach (var book in result)
+    {
+        Console.WriteLine($"{book.Title} - {book.Price}");
+    }
+}
+
+static void Task2(LibraryContext db)
+{
+    var result = db.Authors
+        .Where(a => a.Country == "Україна")
+        .ToList();
+
+    foreach (var author in result)
+    {
+        Console.WriteLine($"{author.Name}-{author.Country}");
+    }
+}
+
+static void Task3(LibraryContext db, string genre, decimal minPrice)
+{
+    var result = db.Books
+        .Where(b => b.Price > minPrice && b.Genre == genre)
+        .ToList();
+    foreach (var book in result) 
+    {
+        Console.WriteLine($"{book.Title} {book.Price}");
+    }
+}
+
+static void Task5(LibraryContext db, decimal minPrice, int n)
+{
+    var result = db.Books
+        .Where(b => b.Price > minPrice)
+        .OrderByDescending(b => b.Price)
+        .Take(n)
+        .Select(b => new
+        {
+            b.Title,
+            b.Price
+        })
+        .ToList();
+
+    foreach (var book in result)
+    {
+        Console.WriteLine($"{book.Title} - {book.Price}");
+    }
+}
+
+static void Task9(LibraryContext db, string genre)
+{
+    var books = db.Books
+        .Where(b => b.Genre == genre);
+
+    if (!books.Any())
+    {
+        Console.WriteLine("Книг не знайдено");
+        return;
+    }
+
+    var count = books.Count();
+    var sum = books.Sum(b => b.Price);
+    var avg = books.Average(b => b.Price);
+    var min = books.Min(b => b.Price);
+    var max = books.Max(b => b.Price);
+
+    Console.WriteLine($"Кількість: {count}");
+    Console.WriteLine($"Сума: {sum}");
+    Console.WriteLine($"Середня ціна: {avg}");
+    Console.WriteLine($"Мінімальна ціна: {min}");
+    Console.WriteLine($"Максимальна ціна: {max}");
+}
+//Для кожного жанру вивести його назву, кількість книг та середню ціну
+static void Task10(LibraryContext db)
+{
+    var result = db.Books
+        .GroupBy(b => b.Genre)
+        .Select(g => new
+        {
+            Genre = g.Key,
+            Count = g.Count(),
+            Avg = g.Average(b => b.Price)
+        })
+        .ToList();
+
+    foreach (var item in result)
+    {
+        Console.WriteLine($"{item.Genre} - {item.Count} - {item.Avg}");
+    }
+}
+//Вивести жанри, у яких є не менше ніж n книг. Для кожного жанру вивести кількість та середню ціну. Відсортувати за спаданням середньої ціни.
+static void Task11(LibraryContext db, int n)
+{
+    var result = db.Books
+        .GroupBy(b => b.Genre)
+        .Where(g => g.Count() >= n)
+        .Select(g => new
+        {
+            Genre = g.Key,
+            Count = g.Count(),
+            Avg = g.Average(b => b.Price)
+        })
+        .OrderByDescending(g => g.Avg)
+        .ToList();
+
+    foreach (var item in result)
+    {
+        Console.WriteLine($"{item.Genre} - {item.Count} - {item.Avg}");
+    }
+}
+
+//Вивести назву книги, її ціну, ім'я автора та його країну.
+static void Task12(LibraryContext db)
+{
+    var result = db.Books
+        .Join(
+            db.Authors,
+            b => b.AuthorId,
+            a => a.Id,
+            (b, a) => new
+            {
+                b.Title,
+                b.Price,
+                a.Name,
+                a.Country
+            })
+        .ToList();
+
+    foreach (var item in result)
+    {
+        Console.WriteLine($"{item.Title} - {item.Price} - {item.Name} - {item.Country}");
+    }
+}
+//Вивести назви книг та імена авторів із заданої країни. Відсортувати книги за спаданням ціни.
+static void Task13(LibraryContext db, string country)
+{
+    var result = db.Books
+        .Join(
+            db.Authors,
+            b => b.AuthorId,
+            a => a.Id,
+            (b, a) => new
+            {
+                b.Title,
+                b.Price,
+                a.Name,
+                a.Country
+            })
+        .Where(x => x.Country == country)
+        .OrderByDescending(x => x.Price)
+        .ToList();
+
+    foreach (var item in result)
+    {
+        Console.WriteLine($"{item.Title} - {item.Name}");
+    }
+}
