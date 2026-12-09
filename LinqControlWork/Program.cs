@@ -222,6 +222,7 @@ Console.OutputEncoding = System.Text.Encoding.UTF8;
 using var db = new ClinicContext();
 
 Task1(db, "Кардіолог");
+Task2(db, 1996);
 
 static void Task1(ClinicContext db, string specialty)
 {
@@ -267,5 +268,37 @@ static void Task2(ClinicContext db, int year)
     foreach (var item in result)
     {
         Console.WriteLine($"{item.Key} - {item.Value.Name} - {item.Value.VisitCount}");
+    }
+}
+
+static void Task3(ClinicContext db)
+{
+    var result = db.Doctors
+        .Select(d => new
+        {
+            d.Name,
+            Sum = db.Appointments
+                .Where(a => a.DoctorId == d.Id)
+                .Sum(a => a.Cost),
+
+            Avg = db.Appointments
+                .Where(a => a.DoctorId == d.Id)
+                .Average(a => a.Cost),
+
+            Min = db.Appointments
+                .Where(a => a.DoctorId == d.Id)
+                .Min(a => a.Cost),
+
+            Max = db.Appointments
+                .Where(a => a.DoctorId == d.Id)
+                .Max(a => a.Cost)
+        })
+        .ToList();
+
+    foreach (var item in result)
+    {
+        Console.WriteLine(
+            $"{item.Name}: Sum = {item.Sum}, " +
+            $"Avg = {item.Avg}, Min = {item.Min}, Max = {item.Max}");
     }
 }
