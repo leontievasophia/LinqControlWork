@@ -225,6 +225,8 @@ Task1(db, "Кардіолог");
 Task2(db, 1996);
 Task3(db);
 Task4(db);
+Task5(db);
+Task7(db);
 
 static void Task1(ClinicContext db, string specialty)
 {
@@ -316,5 +318,59 @@ static void Task4(ClinicContext db)
     foreach (var item in result)
     {
         Console.WriteLine(item);
+    }
+}
+
+static void Task5(ClinicContext db)
+{
+    var result = db.Patients
+        .Select(p => new
+        {
+            p.Name,
+
+            FirstVisit = db.Appointments
+                .Where(a => a.PatientId == p.Id)
+                .Min(a => (DateTime?)a.AppointmentDate),
+
+            LastVisit = db.Appointments
+                .Where(a => a.PatientId == p.Id)
+                .Max(a => (DateTime?)a.AppointmentDate)
+        })
+        .ToList();
+
+    foreach (var item in result)
+    {
+        Console.WriteLine(
+            $"{item.Name}: {item.FirstVisit:dd.MM.yyyy} - {item.LastVisit:dd.MM.yyyy}");
+    }
+}
+
+static void Task7(ClinicContext db)
+{
+    var visits = db.Appointments.Join(
+        db.Doctors,
+        a => a.DoctorId,
+        d => d.Id,
+        (a, d) => new
+        {
+            a.PatientId,
+            d.Specialty
+        });
+
+    var result = db.Patients
+        .Where(p =>
+            visits.Any(v => v.PatientId == p.Id
+                && v.Specialty == "терапевт")
+            &&
+            visits.Any(v => v.PatientId == p.Id
+                && v.Specialty == "хірург")
+            &&
+            !visits.Any(v => v.PatientId == p.Id
+                && v.Specialty == "офтальмолог"))
+        .ToList();
+
+    foreach (var item in result)
+    {
+        Console.WriteLine($"{item.Id} - {item.Name}");
     }
 }
