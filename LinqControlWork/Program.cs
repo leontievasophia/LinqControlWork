@@ -229,6 +229,8 @@ Task5(db);
 Task6(db);
 Task7(db);
 
+Task8(db, 100);
+
 static void Task1(ClinicContext db, string specialty)
 {
     var result = db.Doctors
@@ -400,4 +402,18 @@ static void Task6(ClinicContext db)
             $"{item.Month}.{item.Year}: " +
             $"Count = {item.Count}, Total = {item.Total:F2}");
     }
+}
+
+static void Task8(ClinicContext db, decimal P)
+{
+    var visits = db.Appointments
+        .Where(a => a.Cost > P)
+        .ToList();
+
+    var sum = visits.Sum(a => a.Cost);
+
+    var result = string.Join("; ", visits.Select(a =>
+        $"Візит {a.Id}, {a.AppointmentDate:dd.MM.yyyy}, {a.Cost:F2}"));
+
+    Console.WriteLine($"{result}; Сума: {sum:F2}");
 }
