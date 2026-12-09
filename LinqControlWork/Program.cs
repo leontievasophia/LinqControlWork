@@ -226,6 +226,7 @@ Task2(db, 1996);
 Task3(db);
 Task4(db);
 Task5(db);
+Task6(db);
 Task7(db);
 
 static void Task1(ClinicContext db, string specialty)
@@ -372,5 +373,31 @@ static void Task7(ClinicContext db)
     foreach (var item in result)
     {
         Console.WriteLine($"{item.Id} - {item.Name}");
+    }
+}
+
+static void Task6(ClinicContext db)
+{
+    var result = db.Appointments
+        .GroupBy(a => new
+        {
+            a.AppointmentDate.Year,
+            a.AppointmentDate.Month
+        })
+        .Select(g => new
+        {
+            g.Key.Year,
+            g.Key.Month,
+            Count = g.Count(),
+            Total = g.Sum(a => a.Cost)
+        })
+        .OrderByDescending(g => g.Total)
+        .ToList();
+
+    foreach (var item in result)
+    {
+        Console.WriteLine(
+            $"{item.Month}.{item.Year}: " +
+            $"Count = {item.Count}, Total = {item.Total:F2}");
     }
 }
