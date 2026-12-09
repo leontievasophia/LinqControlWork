@@ -223,6 +223,8 @@ using var db = new ClinicContext();
 
 Task1(db, "Кардіолог");
 Task2(db, 1996);
+Task3(db);
+Task4(db);
 
 static void Task1(ClinicContext db, string specialty)
 {
@@ -300,5 +302,19 @@ static void Task3(ClinicContext db)
         Console.WriteLine(
             $"{item.Name}: Sum = {item.Sum}, " +
             $"Avg = {item.Avg}, Min = {item.Min}, Max = {item.Max}");
+    }
+}
+
+static void Task4(ClinicContext db)
+{
+    var result = db.Doctors
+        .Select(d => d.Name)
+        .Concat(db.Patients.Select(p => p.Name))
+        .OrderBy(name => name)
+        .ToList();
+
+    foreach (var item in result)
+    {
+        Console.WriteLine(item);
     }
 }
