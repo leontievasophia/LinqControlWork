@@ -246,3 +246,26 @@ static void Task1(ClinicContext db, string specialty)
         Console.WriteLine($"{item.Name} - {item.Specialty} - {item.PatientCount}");
     }
 }
+
+static void Task2(ClinicContext db, int year)
+{
+    var result = db.Patients
+        .Where(p => p.BirthYear > year)
+        .Select(p => new
+        {
+            p.Id,
+            p.Name,
+            VisitCount = db.Appointments
+                .Count(a => a.PatientId == p.Id)
+        })
+        .ToDictionary(p => p.Id, p => new
+        {
+            p.Name,
+            p.VisitCount
+        });
+
+    foreach (var item in result)
+    {
+        Console.WriteLine($"{item.Key} - {item.Value.Name} - {item.Value.VisitCount}");
+    }
+}
